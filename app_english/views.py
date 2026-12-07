@@ -1,13 +1,13 @@
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch
 from django.shortcuts import redirect, render
-from rest_framework import generics, viewsets
+from rest_framework import viewsets
 from rest_framework.permissions import IsAdminUser
 
 from app_english import forms
 from app_english.models import Cours, Exam, Option, Question, Stream, Unit
 
-from .seriliazers import StreamSerializer, UnitSerializer, CoursSerializer
+from .seriliazers import CoursSerializer, StreamSerializer, UnitSerializer
 
 
 # Create your views here.
@@ -136,7 +136,7 @@ def exam_view(request):
 
         if form.is_valid():
             form.save()
-        return render("index")
+        return redirect(to="index")
     else:
         all_exams = Exam.objects.all() # this is not correct we need to filter
         #exams by stream and by acadimic level
@@ -153,7 +153,7 @@ def question_view(request):
         form = forms.QuestionForm(request.POST)
         if form.is_valid():
             form.save()
-        return render("index")
+        return redirect(to="index")
     else:
         all_questions = Question.objects.all() # this is not correct we need to filter
         #exams by stream and by acadimic level
@@ -166,11 +166,11 @@ def question_view(request):
 @login_required
 def options_view(request):
     if request.method == "POST":
-        form = forms.OptionsForm(request.POST)
+        form = forms.OptionForm(request.POST)
 
         if form.is_valid():
             form.save()
-        return render("index")
+        return redirect(to="index")
     else:
         all_options = Option.objects.all() # this is not correct we need to filter
         #exams by stream and by acadimic level
@@ -188,9 +188,32 @@ def options_view(request):
 ##################################################
 
 class StreamViewSet(viewsets.ModelViewSet):
+
+    """
+        if user is Superuser :
+            Get all streams and filter by level :::
+            Stream.objects.filter(level=level)
+            the admin ca create stream
+        else:
+            Get only his stream.
+            student = request.user.student
+            level_student = student.level
+            stream_name = student.stream
+            we get something like this => 
+            Stream.objects.filter(level=level_student, name = stream_name)
+    """
+
     serializer_class = StreamSerializer
-    permission_class=[IsAdminUser]
-    queryset = Stream.objects.all()
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_staff:
+            return Stream.objects.all()
+        else:
+            level_student = user = user.student.level
+            stream_student = user.student.stream
+
+            return Stream.objects.filter(stream=stream_student, level=level_student)
 
 
 class UnitViewSet(viewsets.ModelViewSet):
