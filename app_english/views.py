@@ -4,6 +4,7 @@ from django.shortcuts import redirect, render
 from rest_framework import viewsets
 from rest_framework.permissions import IsAdminUser
 
+from user_app.models import User
 from app_english import forms
 from app_english.models import Cours, Exam, Option, Question, Stream, Unit
 
@@ -206,11 +207,11 @@ class StreamViewSet(viewsets.ModelViewSet):
     serializer_class = StreamSerializer
 
     def get_queryset(self):
-        user = self.request.user
+        user: User= self.request.user
         if user.is_staff:
             return Stream.objects.all()
         else:
-            level_student = user = user.student.level
+            level_student= user.student.level
             stream_student = user.student.stream
 
             return Stream.objects.filter(stream=stream_student, level=level_student)

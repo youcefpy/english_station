@@ -9,7 +9,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from django.views.decorators.http import require_POST
+from rest_framework import viewsets
+from rest_framework.permissions import IsAdminUser
 
+from user_app.serializers import StudentSerializer
 from user_app.services import send_password_setup_email, send_student_deactivated_email
 from utils import AcadimicLevelChoices, StreamNameChoices
 
@@ -196,3 +199,13 @@ def admin_page(request):
         "search": search,
     }
     return render(request, "admin_panel.html", context=context)
+
+
+###########################
+# Django rest_framework
+###########################
+
+class StudentViewSet(viewsets.ModelViewSet):
+    serializer_class = StudentSerializer
+    permission_classes = [IsAdminUser]
+    queryset = Student.objects.all()

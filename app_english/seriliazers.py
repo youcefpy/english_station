@@ -1,4 +1,3 @@
-from django.middleware.security import SecurityMiddleware
 from rest_framework import serializers
 
 from .models import Answer, Cours, Exam, Option, Stream, Unit

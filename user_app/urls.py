@@ -1,8 +1,11 @@
-from os import name
-from django.urls import path
+from django.urls import include, path
 from django.views.generic import TemplateView
+from rest_framework.routers import DefaultRouter
 
 import user_app.views as views  # noqa: PLR0402
+
+router = DefaultRouter()
+router.register('students',views.StudentViewSet,basename="students")
 
 urlpatterns = [
     path('verification-info/', TemplateView.as_view(template_name='verification_info.html'),
@@ -16,4 +19,10 @@ urlpatterns = [
          view=views.approve_student,name='approve_student'),
     path(route="admin-panel/deac-students/<int:student_id>/",view=views.deactivate_student,name="deactivate_student"),
     path(route='logout/',view= views.logout_student, name='logout_student'),
+
+
+    #######################################
+    ## API ROUTES
+    ########################
+    path("api/studs/", include(router.urls)),
 ]
