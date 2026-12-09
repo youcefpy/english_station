@@ -2,11 +2,11 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch
 from django.shortcuts import redirect, render
 from rest_framework import viewsets
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import IsAdminUser, IsAuthenticated
 
-from user_app.models import User
 from app_english import forms
 from app_english.models import Cours, Exam, Option, Question, Stream, Unit
+from user_app.models import Student, User
 
 from .seriliazers import CoursSerializer, StreamSerializer, UnitSerializer
 
@@ -41,7 +41,7 @@ def index(request):
 
 #login required for student and admin
 @login_required
-def cours_view(request, cours_id):
+def cours_view(request, cours_id : int | None = None):
     if request.method == "POST":
         form = forms.CoursForm(request.POST)
         if form.is_valid():
@@ -200,21 +200,23 @@ class StreamViewSet(viewsets.ModelViewSet):
             student = request.user.student
             level_student = student.level
             stream_name = student.stream
-            we get something like this => 
+            we get something like this =>
             Stream.objects.filter(level=level_student, name = stream_name)
     """
 
     serializer_class = StreamSerializer
+    permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        user: User= self.request.user
-        if user.is_staff:
+        user = self.request.user
+        if isinstance(user, User) and user.is_staff:
             return Stream.objects.all()
-        else:
-            level_student= user.student.level
-            stream_student = user.student.stream
-
-            return Stream.objects.filter(stream=stream_student, level=level_student)
+        if isinstance(user, Student):
+            return Stream.objects.filter(
+                stream=user.stream,
+                level=user.level,
+            )
+        return Stream.objects.none()
 
 
 class UnitViewSet(viewsets.ModelViewSet):

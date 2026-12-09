@@ -20,7 +20,7 @@ class Stream(models.Model):
         choices=StreamNameChoices.choices,
         unique=True,
     )
-    level = models.IntegerField(choices=AcadimicLevelChoices)
+    level = models.IntegerField(choices=AcadimicLevelChoices.choices)
 
     def __str__(self):
         return f"{self.level}-{self.name}"
@@ -28,7 +28,7 @@ class Stream(models.Model):
 class Unit(models.Model):
     number = models.PositiveIntegerField(unique=False)
     name=  models.CharField(max_length=255)
-    level = models.IntegerField(choices=AcadimicLevelChoices)
+    level = models.IntegerField(choices=AcadimicLevelChoices.choices)
     stream = models.ForeignKey(Stream,on_delete=models.CASCADE)
     description = models.TextField()
     class Meta:
@@ -50,10 +50,10 @@ class Cours(models.Model):
 
     title = models.CharField(max_length=255)
     description = models.TextField()
-    level = models.IntegerField(choices=AcadimicLevelChoices)
+    level = models.IntegerField(choices=AcadimicLevelChoices.choices)
     stream = models.ForeignKey(Stream,on_delete=models.CASCADE)
     unit = models.ForeignKey(Unit,on_delete=models.CASCADE,related_name='cours_set')
-    format_cours = models.CharField(max_length=30,choices=FormatCours,default=FormatCours.PDF)
+    format_cours = models.CharField(max_length=30,choices=FormatCours.choices,default=FormatCours.PDF)
     lesson = models.FileField(upload_to=lesson_upload_path,
         validators=[
             FileExtensionValidator(
