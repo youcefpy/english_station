@@ -189,7 +189,6 @@ def options_view(request):
 ##################################################
 
 class StreamViewSet(viewsets.ModelViewSet):
-
     """
         if user is Superuser :
             Get all streams and filter by level :::

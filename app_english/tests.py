@@ -1,9 +1,7 @@
-import numbers
-
 from django.test import TestCase
 
 from app_english.models import Cours, Exam, Stream, Unit
-from utils import AcadimicLevelChoices, StreamNameChoices
+from utils import StreamNameChoices
 
 # Create your tests here.
 
